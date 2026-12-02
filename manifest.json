@@ -1,0 +1,43 @@
+{
+  "name": "Mia 3.0 — /xxs peaking",
+  "short_name": "Mia",
+  "description": "Official site for Mia 3.0 Bot — 440+ commands, 80 pets, RPG Spire, SmartGuard, Web Browser, stocks & minigames.",
+  "start_url": "/mia/",
+  "scope": "/mia/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#09080f",
+  "theme_color": "#f472b6",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='40' fill='%2309080f'/><text y='130' x='96' text-anchor='middle' font-size='120' font-family='serif'>🌸</text></svg>",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='80' fill='%2309080f'/><text y='360' x='256' text-anchor='middle' font-size='320' font-family='serif'>🌸</text></svg>",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["entertainment", "games", "social"],
+  "shortcuts": [
+    {
+      "name": "Commands",
+      "url": "/mia/#grimoire",
+      "description": "Browse all 440+ Mia 3.0 commands"
+    },
+    {
+      "name": "Bestiary",
+      "url": "/mia/#bestiary",
+      "description": "Browse all 80 OwO pets (incl. Seasonal)"
+    },
+    {
+      "name": "Minigames",
+      "url": "/mia/#minigames",
+      "description": "Play gacha, trivia, blackjack and more"
+    }
+  ]
+}
