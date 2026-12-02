@@ -2,7 +2,7 @@
  * sw.js — Mia 3.0 Progressive Web App Service Worker (#405, #410)
  * Caches static UI shell safely while bypassing `/api/` authenticated routes.
  */
-const MIA_SW_CACHE = 'mia-portal-v3.0.1';
+const MIA_SW_CACHE = 'mia-portal-v3.0.2';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -20,6 +20,9 @@ const SHELL_ASSETS = [
   './live_db.js',
   './widgets.js',
   './manifest.json',
+  './master/index.html',
+  './master/master.css',
+  './master/master.js',
   './assets/welcome_banner.png',
 ];
 

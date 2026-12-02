@@ -54,7 +54,29 @@
   let _csrfToken = '';
   let _manageableGuilds = [];
 
+  function syncMasterNavShortcut(canManage) {
+    const existing = document.getElementById('nav-master-shortcut');
+    const inMaster = /\/master(\/index\.html)?\/?$/.test(location.pathname);
+    if (!canManage || inMaster) {
+      if (existing) existing.remove();
+      return;
+    }
+    const loginBtn = document.getElementById('discord-login-btn');
+    if (!loginBtn || !loginBtn.parentElement) return;
+    if (!existing) {
+      const link = document.createElement('a');
+      link.id = 'nav-master-shortcut';
+      link.href = 'master/';
+      link.className = 'btn btn-ghost btn-sm mono';
+      link.textContent = 'MASTER';
+      link.title = 'Open Private Owner / Server Admin Dashboard';
+      link.style.cssText = 'border:1px solid rgba(244,114,182,0.45);color:#f9a8d4;';
+      loginBtn.parentElement.insertBefore(link, loginBtn);
+    }
+  }
+
   function renderLoggedOut() {
+    syncMasterNavShortcut(false);
     const btn = document.getElementById('discord-login-btn');
     if (!btn) return;
     btn.innerHTML = `
@@ -68,6 +90,7 @@
   }
 
   function renderLoggedIn(user) {
+    syncMasterNavShortcut(Boolean(user && (user.is_founder || (_manageableGuilds && _manageableGuilds.length > 0))));
     const btn = document.getElementById('discord-login-btn');
     if (!btn) return;
     const safeName = esc(user.display_name || user.username || 'Player');
@@ -125,6 +148,9 @@
     const safeAv = esc(user.avatar_url || 'https://cdn.discordapp.com/embed/avatars/0.png');
     const founder = Boolean(user.is_founder);
 
+    const canManageAny = founder || (_manageableGuilds && _manageableGuilds.length > 0);
+    const inMaster = /\/master(\/index\.html)?\/?$/.test(location.pathname);
+    const masterHref = inMaster ? './' : 'master/';
     const drop = document.createElement('div');
     drop.id = 'discord-dropdown';
     drop.className = 'discord-dropdown';
@@ -141,6 +167,7 @@
         ${founder ? '// <strong>AUTHENTICATED FOUNDER SESSION</strong>' : '// <strong>AUTHENTICATED HTTONLY SESSION</strong>'}
       </div>
       <div class="discord-drop-actions">
+        ${canManageAny ? `<a id="dd-master-link" class="discord-drop-btn mono" href="${masterHref}">MASTER DASHBOARD</a>` : ''}
         <button id="dd-inspect-btn" class="discord-drop-btn mono" type="button">MY ACCOUNT</button>
         <button id="dd-logout-btn" class="discord-drop-btn discord-logout-btn mono" type="button">[×] LOGOUT</button>
       </div>`;
@@ -173,13 +200,21 @@
   async function hydrateSession() {
     const base = getApiBase();
     if (!base) {
+      _currentUser = null;
+      _csrfToken = '';
+      _manageableGuilds = [];
       renderLoggedOut();
+      window.dispatchEvent(new CustomEvent('mia:discord-auth', { detail: { user: null, guildsCount: 0, manageableGuilds: [], csrf: '', apiBase: '' } }));
       return;
     }
     try {
       const res = await fetch(`${base}/api/v1/auth/me`, { credentials: 'include' });
       if (!res.ok) {
+        _currentUser = null;
+        _csrfToken = '';
+        _manageableGuilds = [];
         renderLoggedOut();
+        window.dispatchEvent(new CustomEvent('mia:discord-auth', { detail: { user: null, guildsCount: 0, manageableGuilds: [], csrf: '', apiBase: base } }));
         return;
       }
       const data = await res.json();
@@ -202,12 +237,14 @@
         _csrfToken = '';
         _manageableGuilds = [];
         renderLoggedOut();
+        window.dispatchEvent(new CustomEvent('mia:discord-auth', { detail: { user: null, guildsCount: 0, manageableGuilds: [], csrf: '', apiBase: base } }));
       }
     } catch (_) {
       _currentUser = null;
       _csrfToken = '';
       _manageableGuilds = [];
       renderLoggedOut();
+      window.dispatchEvent(new CustomEvent('mia:discord-auth', { detail: { user: null, guildsCount: 0, manageableGuilds: [], csrf: '', apiBase: base } }));
     }
   }
 

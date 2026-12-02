@@ -12,6 +12,10 @@
   <script>
     (function () {
       var hash = location.hash || '';
+      if (/^\/mia\/master\/?/i.test(location.pathname)) {
+        location.replace('/mia/master/' + hash);
+        return;
+      }
       location.replace('/mia/' + hash);
     })();
   </script>

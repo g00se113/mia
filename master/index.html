@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mia 3.0 — Owner &amp; Admin Dashboard</title>
+  <meta name="description" content="Private Owner and Server Administration Dashboard for Mia 3.0 Discord Bot." />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#f472b6" />
+  <meta name="mia-api-base" content="" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23030306' stroke='%239c62fa' stroke-width='4'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='monospace' font-weight='700' font-size='26'%3EMIA%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../styles.css" />
+  <link rel="stylesheet" href="master.css" />
+</head>
+<body class="master-body">
+  <header class="master-topbar">
+    <div class="master-topbar-inner">
+      <div class="master-brand-group">
+        <a href="../" class="brand" title="Back to Mia Public Portal">
+          <span class="brand-icon">୨ৎ</span>
+          <span class="brand-name">Mia</span>
+          <span class="brand-tag">MASTER CONSOLE</span>
+        </a>
+        <span id="master-conn-pill" class="conn-pill mono conn-offline">● CHECKING BACKEND</span>
+      </div>
+
+      <div class="master-topbar-actions">
+        <select id="master-guild-select" class="master-select mono" aria-label="Select Managed Server" hidden></select>
+        <button id="master-refresh-btn" class="btn btn-ghost btn-sm mono" type="button" hidden>↻ REFRESH</button>
+        <a href="../" class="btn btn-ghost btn-sm mono">← PORTAL</a>
+        <button id="discord-login-btn" class="btn btn-sm" type="button">Login</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="master-main">
+    <div id="master-toast-area" class="master-toast-area" aria-live="polite"></div>
+
+    <!-- Shown when disconnected, unauthenticated, or unauthorized -->
+    <section id="master-auth-gate" class="master-gate-wrap">
+      <div class="master-gate-card">
+        <div class="master-gate-eyebrow mono">// PRIVATE OWNER &amp; STAFF CONTROL PLANE</div>
+        <h1 class="master-gate-title">Mia 3.0 Master Dashboard</h1>
+        <p id="master-gate-desc" class="master-gate-desc">
+          Sign in with your verified Discord account via OAuth2 PKCE + HttpOnly session cookies to manage Mia 3.0.
+          All privileged actions verify live Bot Owner or server administration permissions on the backend.
+        </p>
+
+        <div id="master-backend-box" class="master-backend-box">
+          <label for="master-api-input" class="mono master-label">PRODUCTION BACKEND API BASE URL</label>
+          <div class="master-backend-row">
+            <input id="master-api-input" type="url" class="master-input mono"
+                   placeholder="https://api.yourdomain.com (or http://127.0.0.1:8080 locally)"
+                   autocomplete="off" />
+            <button id="master-api-save-btn" type="button" class="btn btn-primary btn-sm mono">CONNECT BACKEND</button>
+            <button id="master-api-clear-btn" type="button" class="btn btn-ghost btn-sm mono">RESET</button>
+          </div>
+          <p id="master-backend-status" class="master-hint mono">
+            Checking API base configuration...
+          </p>
+        </div>
+
+        <div class="master-gate-actions">
+          <button id="master-login-cta" type="button" class="btn btn-primary mono">SIGN IN WITH DISCORD</button>
+          <a href="../" class="btn btn-ghost mono">RETURN TO PUBLIC SITE</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Authenticated Owner / Server Admin Dashboard Workspace -->
+    <div id="master-workspace" class="master-workspace" hidden>
+      <aside class="master-sidebar" aria-label="Dashboard Sections">
+        <div class="master-sidebar-hdr">
+          <span class="mono" style="font-size:0.7rem;color:var(--muted);">ROLE CLEARANCE</span>
+          <div id="master-role-badge" class="master-role-pill mono">VERIFYING...</div>
+        </div>
+        <nav id="master-tab-nav" class="master-tab-nav">
+          <button type="button" class="master-tab active" data-tab="overview">
+            <span class="tab-code mono">01</span>
+            <span>Overview</span>
+          </button>
+          <button type="button" class="master-tab" data-tab="staff">
+            <span class="tab-code mono">02</span>
+            <span>Staff Management</span>
+          </button>
+          <button type="button" class="master-tab" data-tab="moderation">
+            <span class="tab-code mono">03</span>
+            <span>Moderation</span>
+          </button>
+          <button type="button" class="master-tab" data-tab="smartguard">
+            <span class="tab-code mono">04</span>
+            <span>SmartGuard</span>
+          </button>
+          <button type="button" class="master-tab" data-tab="advertising">
+            <span class="tab-code mono">05</span>
+            <span>Advertising</span>
+          </button>
+          <button type="button" class="master-tab owner-only-tab" data-tab="economy">
+            <span class="tab-code mono">06</span>
+            <span>Economy</span>
+            <span class="owner-lock mono">OWNER</span>
+          </button>
+          <button type="button" class="master-tab" data-tab="config">
+            <span class="tab-code mono">07</span>
+            <span>Bot Configuration</span>
+          </button>
+          <button type="button" class="master-tab owner-only-tab" data-tab="database">
+            <span class="tab-code mono">08</span>
+            <span>Database &amp; Backups</span>
+            <span class="owner-lock mono">OWNER</span>
+          </button>
+        </nav>
+      </aside>
+
+      <section class="master-content" aria-live="polite">
+        <!-- 01 OVERVIEW -->
+        <div id="panel-overview" class="master-panel active" data-panel="overview">
+          <div class="panel-header">
+            <div>
+              <div class="panel-eyebrow mono">// 01 · SYSTEM TELEMETRY &amp; HEALTH</div>
+              <h2>Overview</h2>
+            </div>
+            <span id="ov-status-tag" class="status-chip mono">OFFLINE / STANDBY</span>
+          </div>
+          <div id="ov-kpis" class="kpi-grid"></div>
+          <div class="panel-two-col">
+            <div class="dash-card">
+              <h3 class="mono">BOT SERVERS &amp; REACH</h3>
+              <div id="ov-guilds-table" class="table-wrap"></div>
+            </div>
+            <div class="dash-card">
+              <h3 class="mono">ACTIVE INCIDENTS &amp; RECENT AUDIT TRAIL</h3>
+              <div id="ov-events-feed" class="feed-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 02 STAFF MANAGEMENT -->
+        <div id="panel-staff" class="master-panel" data-panel="staff" hidden>
+          <div class="panel-header">
+            <div>
+              <div class="panel-eyebrow mono">// 02 · ROLES, PERMISSIONS &amp; AUDIT LOG</div>
+              <h2>Staff Management</h2>
+            </div>
+          </div>
+          <div class="panel-two-col">
+            <div class="dash-card">
+              <h3 class="mono">GRANT / REVOKE ROLE PERMISSION TIER</h3>
+              <form id="staff-role-form" class="dash-form">
+                <label class="dash-field">
+                  <span class="mono">ROLE ID (OR PICK LIVE ROLE)</span>
+                  <input id="staff-role-id" type="text" class="master-input mono" placeholder="Numeric Role ID" required />
+                </label>
+                <label class="dash-field">
+                  <span class="mono">QUICK PICK LIVE DISCORD ROLE</span>
+                  <select id="staff-live-role-picker" class="master-select mono">
+                    <option value="">-- Select Guild Role --</option>
+                  </select>
+                </label>
+                <label class="dash-field">
+                  <span class="mono">PERMISSION TIER</span>
+                  <select id="staff-perm-tier" class="master-select mono">
+                    <option value="staff">staff</option>
+                    <option value="admin">admin</option>
+                    <option value="vip">vip</option>
+                    <option value="premium">premium</option>
+                    <option value="emperor">emperor</option>
+                  </select>
+                </label>
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-primary btn-sm mono">GRANT / UPDATE TIER</button>
+                </div>
+              </form>
+              <div id="staff-roles-table" class="table-wrap" style="margin-top:1rem;"></div>
+            </div>
+            <div class="dash-card">
+              <h3 class="mono">STAFF ACTIVITY &amp; SERVER AUDIT LOGS</h3>
+              <div id="staff-activity-box" class="feed-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 03 MODERATION -->
+        <div id="panel-moderation" class="master-panel" data-panel="moderation" hidden>
+          <div class="panel-header">
+            <div>
+              <div class="panel-eyebrow mono">// 03 · CASES, AUTOMOD &amp; WARNING ESCALATION</div>
+              <h2>Moderation</h2>
+            </div>
+          </div>
+          <div class="panel-two-col">
+            <div class="dash-card">
+              <h3 class="mono">AUTOMOD PROTECTIONS</h3>
+              <form id="mod-automod-form" class="dash-form">
+                <div class="toggle-grid">
+                  <label class="toggle-item"><input type="checkbox" id="am-antinuke" /> <span>Anti-Nuke</span></label>
+                  <label class="toggle-item"><input type="checkbox" id="am-antispam" /> <span>Anti-Spam</span></label>
+                  <label class="toggle-item"><input type="checkbox" id="am-antiinvite" /> <span>Anti-Invite</span></label>
+                  <label class="toggle-item"><input type="checkbox" id="am-antimention" /> <span>Anti-Mass-Mention</span></label>
+                </div>
+                <label class="dash-field">
+                  <span class="mono">MAX MENTIONS PER MESSAGE</span>
+                  <input id="am-max-mentions" type="number" min="2" max="50" class="master-input mono" />
+                </label>
+                <label class="dash-field">
+                  <span class="mono">FILTERED BAD WORDS (COMMA SEPARATED)</span>
+                  <input id="am-bad-words" type="text" class="master-input mono" placeholder="word1, word2" />
+                </label>
+                <button type="submit" class="btn btn-primary btn-sm mono">SAVE AUTOMOD</button>
+              </form>
+
+              <h3 class="mono" style="margin-top:1.25rem;">WARNING STRIKE ESCALATION</h3>
+              <form id="mod-escalation-form" class="dash-form">
+                <div class="four-col">
+                  <label class="dash-field"><span class="mono">TIMEOUT @</span><input id="esc-timeout-at" type="number" min="0" max="20" class="master-input mono" /></label>
+                  <label class="dash-field"><span class="mono">MINS</span><input id="esc-timeout-mins" type="number" min="1" max="40320" class="master-input mono" /></label>
+                  <label class="dash-field"><span class="mono">JAIL @</span><input id="esc-jail-at" type="number" min="0" max="30" class="master-input mono" /></label>
+                  <label class="dash-field"><span class="mono">BAN @</span><input id="esc-ban-at" type="number" min="0" max="50" class="master-input mono" /></label>
+                </div>
+                <button type="submit" class="btn btn-ghost btn-sm mono">UPDATE ESCALATION</button>
+              </form>
+            </div>
+
+            <div class="dash-card">
+              <h3 class="mono">CASES, WARNINGS &amp; APPEALS</h3>
+              <div id="mod-cases-table" class="table-wrap"></div>
+              <form id="mod-case-edit-form" class="dash-form" style="margin-top:0.85rem;">
+                <div class="two-col">
+                  <input id="mod-edit-case-num" type="number" min="1" class="master-input mono" placeholder="Case #" required />
+                  <input id="mod-edit-reason" type="text" class="master-input mono" placeholder="Updated reason" required />
+                </div>
+                <button type="submit" class="btn btn-ghost btn-sm mono">UPDATE CASE REASON</button>
+              </form>
+              <form id="mod-clear-warns-form" class="dash-form danger-subbox" style="margin-top:0.85rem;">
+                <div class="mono" style="font-size:0.72rem;color:#fca5a5;">CLEAR USER WARNINGS (REQUIRES 'CONFIRM')</div>
+                <div class="three-col">
+                  <input id="mod-clear-uid" type="text" class="master-input mono" placeholder="Target User ID" required />
+                  <input id="mod-clear-confirm" type="text" class="master-input mono" placeholder="Type CONFIRM" required />
+                  <button type="submit" class="btn btn-danger btn-sm mono">CLEAR WARNINGS</button>
+                </div>
+              </form>
+              <div id="mod-appeals-list" class="feed-list" style="margin-top:0.9rem;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 04 SMARTGUARD -->
+        <div id="panel-smartguard" class="master-panel" data-panel="smartguard" hidden>
+          <div class="panel-header">
+            <div>
+              <div class="panel-eyebrow mono">// 04 · ANTI-RAID &amp; THREAT SCORING ENGINE</div>
+              <h2>SmartGuard</h2>
+            </div>
+          </div>
+          <div id="sg-kpis" class="kpi-grid"></div>
+          <div class="panel-two-col">
+            <div class="dash-card">
+              <h3 class="mono">PROTECTION CONFIGURATION</h3>
+              <form id="sg-config-form" class="dash-form">
+                <div class="two-col">
+                  <label class="dash-field">
+                    <span class="mono">PROFILE PRESET</span>
+                    <select id="sg-profile-mode" class="master-select mono">
+                      <option value="relaxed">relaxed (ad-friendly)</option>
+                      <option value="normal">normal (balanced)</option>
+                      <option value="strict">strict (high security)</option>
+                    </select>
+                  </label>
+                  <label class="dash-field">
+                    <span class="mono">SENSITIVITY</span>
+                    <select id="sg-sensitivity" class="master-select mono">
+                      <option value="low">low</option>
+                      <option value="normal">normal</option>
+                      <option value="high">high</option>
+                    </select>
+                  </label>
+                </div>
+                <div class="toggle-grid">
+                  <label class="toggle-item"><input type="checkbox" id="sg-antiraid" /> <span>Anti-Raid Active</span></label>
+                  <label class="toggle-item"><input type="checkbox" id="sg-antiphish" /> <span>Anti-Phishing</span></label>
+                  <label class="toggle-item"><input type="checkbox" id="sg-sim" /> <span>Simulation Mode (Dry-Run Logs)</span></label>
+                </div>
+                <div class="four-col">
+                  <label class="dash-field"><span class="mono">ALT AGE DAYS</span><input id="sg-alt-days" type="number" min="0" max="365" class="master-input mono" /></label>
+                  <label class="dash-field"><span class="mono">WARN SCORE</span><input id="sg-warn-score" type="number" min="5" max="200" class="master-input mono" /></label>
+                  <label class="dash-field"><span class="mono">TIMEOUT SCORE</span><input id="sg-timeout-score" type="number" min="10" max="300" class="master-input mono" /></label>
+                  <label class="dash-field"><span class="mono">QUARANTINE</span><input id="sg-quar-score" type="number" min="15" max="500" class="master-input mono" /></label>
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm mono">SAVE SMARTGUARD</button>
+              </form>
+            </div>
+            <div class="dash-card">
+              <h3 class="mono">SECURITY EVENTS &amp; FALSE-POSITIVE SIGNALS</h3>
+              <div id="sg-timeline-list" class="feed-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 05 ADVERTISING -->
+        <div id="panel-advertising" class="master-panel" data-panel="advertising" hidden>
+          <div class="panel-header">
+            <div>
+              <div class="panel-eyebrow mono">// 05 · CAMPAIGNS &amp; JOIN-WAVE PROTECTION</div>
+              <h2>Advertising</h2>
+            </div>
+          </div>
+          <div class="safety-banner">
+            <strong>CAMPAIGN-AWARE JOIN SAFETY:</strong> During active advertising campaigns, high legitimate join velocity switches
+            Anti-Raid into <em>defensive perimeter monitoring</em> without automatically kicking or banning benign newcomers.
+            Only individually malicious spam/phishing behavior or extreme raids with verified harmful intent escalate.
+          </div>
+          <div class="panel-two-col" style="margin-top:1rem;">
+            <div class="dash-card">
+              <h3 class="mono">START / MANAGE ADVERTISING CAMPAIGN</h3>
+              <div id="ad-active-box" class="ad-active-box">Checking active campaign...</div>
+              <form id="ad-start-form" class="dash-form" style="margin-top:0.85rem;">
+                <div class="two-col">
+                  <label class="dash-field"><span class="mono">CAMPAIGN LABEL</span><input id="ad-label" type="text" class="master-input mono" placeholder="Spring Promo" required /></label>
+                  <label class="dash-field"><span class="mono">SOURCE</span><input id="ad-source" type="text" class="master-input mono" value="Discord Ads" required /></label>
+                </div>
+                <div class="three-col">
+                  <label class="dash-field"><span class="mono">DURATION (MIN)</span><input id="ad-duration" type="number" min="5" max="1440" value="60" class="master-input mono" /></label>
+                  <label class="dash-field"><span class="mono">JOIN THRESHOLD</span><input id="ad-threshold" type="number" min="10" max="500" value="80" class="master-input mono" /></label>
+                  <label class="dash-field"><span class="mono">WINDOW (SEC)</span><input id="ad-window" type="number" min="5" max="300" value="10" class="master-input mono" /></label>
+                </div>
+                <label class="dash-field"><span class="mono">NOTES</span><input id="ad-notes" type="text" class="master-input mono" placeholder="Optional tracking note" /></label>
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-primary btn-sm mono">START CAMPAIGN</button>
+                  <button id="ad-end-btn" type="button" class="btn btn-danger btn-sm mono" hidden>END ACTIVE CAMPAIGN</button>
+                </div>
+              </form>
+            </div>
+            <div class="dash-card">
+              <h3 class="mono">CAMPAIGN ANALYTICS &amp; RETENTION</h3>
+              <div id="ad-analytics-table" class="table-wrap"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 06 ECONOMY (OWNER ONLY) -->
+        <div id="panel-economy" class="master-panel" data-panel="economy" hidden>
+          <div class="panel-header">
+            <div>
+              <div class="panel-eyebrow mono">// 06 · GLOBAL ECONOMY, PETS &amp; ADMIN CORRECTIONS (OWNER ONLY)</div>
+              <h2>Economy</h2>
+            </div>
+          </div>
+          <div id="econ-kpis" class="kpi-grid"></div>
+          <div class="panel-two-col">
+            <div class="dash-card">
+              <h3 class="mono">ADMINISTRATIVE BALANCE CORRECTION</h3>
+              <form id="econ-adjust-form" class="dash-form">
+                <div class="two-col">
+                  <label class="dash-field"><span class="mono">TARGET USER ID</span><input id="econ-uid" type="text" class="master-input mono" placeholder="Discord User ID" required /></label>
+                  <label class="dash-field">
+                    <span class="mono">MODE</span>
+                    <select id="econ-mode" class="master-select mono">
+                      <option value="add">add / deduct delta</option>
+                      <option value="set">set exact cash</option>
+                    </select>
+                  </label>
+                </div>
+                <div class="two-col">
+                  <label class="dash-field"><span class="mono">AMOUNT (CR)</span><input id="econ-amount" type="number" class="master-input mono" required /></label>
+                  <label class="dash-field"><span class="mono">AUDIT NOTE</span><input id="econ-note" type="text" class="master-input mono" placeholder="Reason for correction" required /></label>
+                </div>
+                <label class="dash-field"><span class="mono">CONFIRMATION (TYPE CONFIRM)</span><input id="econ-confirm" type="text" class="master-input mono" placeholder="CONFIRM" required /></label>
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-primary btn-sm mono">APPLY CORRECTION</button>
+                  <button id="econ-inspect-btn" type="button" class="btn btn-ghost btn-sm mono">INSPECT USER</button>
+                </div>
+              </form>
+              <div id="econ-inspect-box" class="feed-list" style="margin-top:0.85rem;"></div>
+            </div>
+            <div class="dash-card">
+              <h3 class="mono">LEADERBOARDS, PETS &amp; RECENT LEDGER</h3>
+              <div id="econ-tables-wrap" class="feed-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 07 BOT CONFIGURATION -->
+        <div id="panel-config" class="master-panel" data-panel="config" hidden>
+          <div class="panel-header">
+            <div>
+              <div class="panel-eyebrow mono">// 07 · ALLOWLISTED SETTINGS &amp; CHANNEL CONFIGURATION</div>
+              <h2>Bot Configuration</h2>
+            </div>
+          </div>
+          <div class="panel-two-col">
+            <div id="cfg-owner-card" class="dash-card">
+              <h3 class="mono">GLOBAL SYSTEM SETTINGS (ALLOWLISTED)</h3>
+              <p class="master-hint mono">Secret bot tokens, client secrets, and API keys stay strictly server-side in .env and are never exposed.</p>
+              <form id="cfg-owner-form" class="dash-form">
+                <label class="dash-field"><span class="mono">WEB ANNOUNCEMENT BANNER</span><input id="cfg-announcement" type="text" class="master-input mono" /></label>
+                <div class="two-col">
+                  <label class="dash-field"><span class="mono">BOT STATUS TEXT</span><input id="cfg-status-text" type="text" class="master-input mono" /></label>
+                  <label class="dash-field"><span class="mono">MAINTENANCE MODE (true/false)</span><input id="cfg-maint" type="text" class="master-input mono" placeholder="false" /></label>
+                </div>
+                <div class="two-col">
+                  <label class="dash-field"><span class="mono">DEFAULT AD THRESHOLD</span><input id="cfg-ad-thresh" type="text" class="master-input mono" /></label>
+                  <label class="dash-field"><span class="mono">DAILY BONUS MULTIPLIER</span><input id="cfg-daily-mult" type="text" class="master-input mono" /></label>
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm mono">SAVE GLOBAL SETTINGS</button>
+              </form>
+              <div id="cfg-runtime-flags" class="feed-list" style="margin-top:0.85rem;"></div>
+            </div>
+
+            <div class="dash-card">
+              <h3 class="mono">SERVER CHANNELS &amp; VERIFICATION IDS</h3>
+              <form id="cfg-guild-form" class="dash-form">
+                <div class="two-col">
+                  <label class="dash-field"><span class="mono">BOT CHANNEL ID</span><input id="gcfg-bot-ch" type="text" class="master-input mono" /></label>
+                  <label class="dash-field"><span class="mono">MOD LOGS CHANNEL ID</span><input id="gcfg-mod-ch" type="text" class="master-input mono" /></label>
+                </div>
+                <div class="two-col">
+                  <label class="dash-field"><span class="mono">VERIFY CHANNEL ID</span><input id="gcfg-ver-ch" type="text" class="master-input mono" /></label>
+                  <label class="dash-field"><span class="mono">VERIFIED ROLE ID</span><input id="gcfg-ver-role" type="text" class="master-input mono" /></label>
+                </div>
+                <div class="two-col">
+                  <label class="dash-field"><span class="mono">TICKET LOGS CHANNEL ID</span><input id="gcfg-tkt-ch" type="text" class="master-input mono" /></label>
+                  <label class="dash-field"><span class="mono">STATUS CHANNEL ID</span><input id="gcfg-stat-ch" type="text" class="master-input mono" /></label>
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm mono">SAVE SERVER CONFIG</button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- 08 DATABASE & BACKUPS (OWNER ONLY) -->
+        <div id="panel-database" class="master-panel" data-panel="database" hidden>
+          <div class="panel-header">
+            <div>
+              <div class="panel-eyebrow mono">// 08 · SQLITE HEALTH, SAFE BACKUPS &amp; CONFIRMED RESTORE (OWNER ONLY)</div>
+              <h2>Database &amp; Backups</h2>
+            </div>
+          </div>
+          <div id="db-kpis" class="kpi-grid"></div>
+          <div class="panel-two-col">
+            <div class="dash-card">
+              <h3 class="mono">CREATE VERIFIED SQLITE BACKUP</h3>
+              <form id="db-backup-form" class="dash-form">
+                <label class="dash-field"><span class="mono">CONFIRMATION (TYPE CONFIRM BACKUP)</span><input id="db-backup-confirm" type="text" class="master-input mono" placeholder="CONFIRM BACKUP" required /></label>
+                <button type="submit" class="btn btn-primary btn-sm mono">CREATE BACKUP SNAPSHOT</button>
+              </form>
+
+              <h3 class="mono" style="margin-top:1.25rem;">RESTORE VERIFIED BACKUP</h3>
+              <form id="db-restore-form" class="dash-form danger-subbox">
+                <div class="mono" style="font-size:0.72rem;color:#fca5a5;">DESTRUCTIVE ACTION — REPLACES LIVE SQLITE DATA WITH SELECTED SNAPSHOT</div>
+                <label class="dash-field">
+                  <span class="mono">BACKUP FILENAME</span>
+                  <select id="db-restore-filename" class="master-select mono">
+                    <option value="">-- Select Verified Backup --</option>
+                  </select>
+                </label>
+                <label class="dash-field"><span class="mono">CONFIRMATION (TYPE CONFIRM RESTORE)</span><input id="db-restore-confirm" type="text" class="master-input mono" placeholder="CONFIRM RESTORE" required /></label>
+                <button type="submit" class="btn btn-danger btn-sm mono">RESTORE DATABASE</button>
+              </form>
+            </div>
+            <div class="dash-card">
+              <h3 class="mono">MANAGED BACKUPS &amp; TABLE COUNTS</h3>
+              <div id="db-details-list" class="feed-list"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="../discord_auth.js"></script>
+  <script src="master.js"></script>
+</body>
+</html>
