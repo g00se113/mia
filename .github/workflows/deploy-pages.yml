@@ -33,7 +33,7 @@ jobs:
           cp -f master/index.html master/master.css master/master.js _site/master/
           cp -R assets/* _site/assets/
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v4
         with:
           path: '_site'
       - name: Deploy to GitHub Pages
