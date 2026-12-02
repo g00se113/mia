@@ -107,18 +107,113 @@
     btn.onclick = toggleProfileDropdown;
   }
 
-  function loginWithDiscord() {
+  let _loginPending = false;
+  let _lastOAuthError = '';
+
+  function emitLoginFeedback(kind, message, extra) {
+    if (window.showToast) {
+      window.showToast(message);
+    }
+    window.dispatchEvent(new CustomEvent('mia:login-feedback', {
+      detail: Object.assign({ kind, message }, extra || {}),
+    }));
+  }
+
+  function setLoginButtonsBusy(busy, labelText) {
+    const btns = [
+      document.getElementById('discord-login-btn'),
+      document.getElementById('discord-login-btn-mobile'),
+      document.getElementById('master-login-cta'),
+    ].filter(Boolean);
+    btns.forEach((b) => {
+      if (busy) {
+        if (!b.dataset.origHtml) b.dataset.origHtml = b.innerHTML;
+        b.disabled = true;
+        b.setAttribute('aria-busy', 'true');
+        b.textContent = labelText || 'CONNECTING...';
+      } else {
+        b.disabled = false;
+        b.removeAttribute('aria-busy');
+        if (b.dataset.origHtml) {
+          b.innerHTML = b.dataset.origHtml;
+          delete b.dataset.origHtml;
+        }
+      }
+    });
+  }
+
+  function readOAuthErrorFromUrl() {
+    try {
+      const params = new URLSearchParams(location.search);
+      const err = (params.get('oauth_error') || params.get('error') || '').trim();
+      if (err) {
+        params.delete('oauth_error');
+        params.delete('error');
+        const nextSearch = params.toString();
+        const cleanUrl = `${location.pathname}${nextSearch ? `?${nextSearch}` : ''}${location.hash || ''}`;
+        if (window.history && typeof window.history.replaceState === 'function') {
+          window.history.replaceState(null, '', cleanUrl);
+        }
+        return err.slice(0, 120);
+      }
+    } catch (_) {}
+    return '';
+  }
+
+  async function loginWithDiscord() {
+    if (_loginPending) return;
     const base = getApiBase();
     if (!base) {
-      if (window.showToast) {
-        window.showToast('ℹ️ Live backend API URL not attached in static preview. Host Mia bot HTTP portal to sign in securely.');
+      emitLoginFeedback(
+        'no-backend',
+        'Static Preview Mode: GitHub Pages cannot run Discord OAuth2 without a live Mia 3.0 backend URL. Enter your HTTPS backend endpoint below to sign in.',
+      );
+      const apiInput = document.getElementById('master-api-input');
+      if (apiInput) {
+        apiInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(() => apiInput.focus(), 180);
+      } else {
+        document.getElementById('mia-account-portal')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
-      const portalEl = document.getElementById('mia-account-portal');
-      portalEl?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
+
+    _loginPending = true;
+    setLoginButtonsBusy(true, 'CHECKING BACKEND...');
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), 4500) : null;
+    try {
+      const probe = await fetch(`${base}/api/v1/public/telemetry`, {
+        method: 'GET',
+        credentials: 'include',
+        signal: ctrl ? ctrl.signal : undefined,
+      });
+      if (!probe.ok && probe.status >= 500) {
+        throw new Error(`HTTP ${probe.status}`);
+      }
+    } catch (err) {
+      if (timer) clearTimeout(timer);
+      _loginPending = false;
+      setLoginButtonsBusy(false);
+      emitLoginFeedback(
+        'backend-unavailable',
+        `Backend unreachable at ${base} (${err && err.name === 'AbortError' ? 'timed out' : (err && err.message) || 'network error'}). Ensure the Mia 3.0 backend is running and allows this origin.`,
+        { apiBase: base },
+      );
+      return;
+    }
+    if (timer) clearTimeout(timer);
+
+    setLoginButtonsBusy(true, 'REDIRECTING...');
+    emitLoginFeedback('redirecting', 'Connecting to Discord OAuth2 PKCE...', { apiBase: base });
     const redirectBack = `${location.origin}${location.pathname}`;
-    location.href = `${base}/api/v1/auth/login?redirect=${encodeURIComponent(redirectBack)}`;
+    const targetUrl = `${base}/api/v1/auth/login?redirect=${encodeURIComponent(redirectBack)}`;
+    // Unlock after 6s only if navigation is blocked/cancelled by the browser
+    setTimeout(() => {
+      _loginPending = false;
+      setLoginButtonsBusy(false);
+    }, 6000);
+    location.assign(targetUrl);
   }
 
   async function logoutFromDiscord() {
@@ -198,13 +293,25 @@
   }
 
   async function hydrateSession() {
+    const urlOAuthErr = readOAuthErrorFromUrl();
+    if (urlOAuthErr) {
+      _lastOAuthError = urlOAuthErr;
+    }
     const base = getApiBase();
+    if (!_currentUser) {
+      renderLoggedOut();
+    }
     if (!base) {
       _currentUser = null;
       _csrfToken = '';
       _manageableGuilds = [];
       renderLoggedOut();
-      window.dispatchEvent(new CustomEvent('mia:discord-auth', { detail: { user: null, guildsCount: 0, manageableGuilds: [], csrf: '', apiBase: '' } }));
+      window.dispatchEvent(new CustomEvent('mia:discord-auth', {
+        detail: { user: null, guildsCount: 0, manageableGuilds: [], csrf: '', apiBase: '', oauthError: _lastOAuthError },
+      }));
+      if (_lastOAuthError) {
+        emitLoginFeedback('oauth-error', `Discord OAuth failed: ${_lastOAuthError}`);
+      }
       return;
     }
     try {
@@ -214,7 +321,13 @@
         _csrfToken = '';
         _manageableGuilds = [];
         renderLoggedOut();
-        window.dispatchEvent(new CustomEvent('mia:discord-auth', { detail: { user: null, guildsCount: 0, manageableGuilds: [], csrf: '', apiBase: base } }));
+        const serverErr = res.status >= 500 ? `HTTP ${res.status}` : '';
+        window.dispatchEvent(new CustomEvent('mia:discord-auth', {
+          detail: { user: null, guildsCount: 0, manageableGuilds: [], csrf: '', apiBase: base, backendError: serverErr, oauthError: _lastOAuthError },
+        }));
+        if (_lastOAuthError) {
+          emitLoginFeedback('oauth-error', `Discord OAuth failed: ${_lastOAuthError}`);
+        }
         return;
       }
       const data = await res.json();
@@ -222,6 +335,7 @@
         _currentUser = data.user;
         _csrfToken = data.csrf_token || '';
         _manageableGuilds = Array.isArray(data.manageable_guilds) ? data.manageable_guilds : [];
+        _lastOAuthError = '';
         renderLoggedIn(_currentUser);
         window.dispatchEvent(new CustomEvent('mia:discord-auth', {
           detail: {
@@ -237,14 +351,25 @@
         _csrfToken = '';
         _manageableGuilds = [];
         renderLoggedOut();
-        window.dispatchEvent(new CustomEvent('mia:discord-auth', { detail: { user: null, guildsCount: 0, manageableGuilds: [], csrf: '', apiBase: base } }));
+        window.dispatchEvent(new CustomEvent('mia:discord-auth', {
+          detail: { user: null, guildsCount: 0, manageableGuilds: [], csrf: '', apiBase: base, oauthError: _lastOAuthError },
+        }));
+        if (_lastOAuthError) {
+          emitLoginFeedback('oauth-error', `Discord OAuth failed: ${_lastOAuthError}`);
+        }
       }
-    } catch (_) {
+    } catch (err) {
       _currentUser = null;
       _csrfToken = '';
       _manageableGuilds = [];
       renderLoggedOut();
-      window.dispatchEvent(new CustomEvent('mia:discord-auth', { detail: { user: null, guildsCount: 0, manageableGuilds: [], csrf: '', apiBase: base } }));
+      const errMsg = (err && err.message) || 'Backend unreachable';
+      window.dispatchEvent(new CustomEvent('mia:discord-auth', {
+        detail: { user: null, guildsCount: 0, manageableGuilds: [], csrf: '', apiBase: base, backendError: errMsg, oauthError: _lastOAuthError },
+      }));
+      if (_lastOAuthError) {
+        emitLoginFeedback('oauth-error', `Discord OAuth failed: ${_lastOAuthError}`);
+      }
     }
   }
 

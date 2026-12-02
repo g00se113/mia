@@ -3,54 +3,78 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mia 3.0 — Owner &amp; Admin Dashboard</title>
-  <meta name="description" content="Private Owner and Server Administration Dashboard for Mia 3.0 Discord Bot." />
+  <title>Mia 3.0 — /xxs peaking · Master Console</title>
+  <meta name="description" content="Private Owner and Server Administration Console for Mia 3.0 Discord Bot." />
   <meta name="robots" content="noindex, nofollow" />
-  <meta name="theme-color" content="#f472b6" />
+  <meta name="theme-color" content="#9c62fa" />
   <meta name="mia-api-base" content="" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23030306' stroke='%239c62fa' stroke-width='4'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='monospace' font-weight='700' font-size='26'%3EMIA%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../styles.css" />
+  <link rel="stylesheet" href="../missing_features.css" />
+  <link rel="stylesheet" href="../redesign.css" />
   <link rel="stylesheet" href="master.css" />
 </head>
 <body class="master-body">
-  <header class="master-topbar">
-    <div class="master-topbar-inner">
+  <div class="hero-bg-grid master-grid-bg" aria-hidden="true"></div>
+
+  <header class="topbar master-topbar">
+    <div class="topbar-inner master-topbar-inner">
       <div class="master-brand-group">
         <a href="../" class="brand" title="Back to Mia Public Portal">
           <span class="brand-icon">୨ৎ</span>
           <span class="brand-name">Mia</span>
-          <span class="brand-tag">MASTER CONSOLE</span>
+          <span class="brand-tag">SYS // MASTER</span>
         </a>
-        <span id="master-conn-pill" class="conn-pill mono conn-offline">● CHECKING BACKEND</span>
+        <span id="master-conn-pill" class="hero-live-pill mono conn-offline">● CHECKING BACKEND</span>
       </div>
 
-      <div class="master-topbar-actions">
+      <div class="nav-actions master-topbar-actions">
         <select id="master-guild-select" class="master-select mono" aria-label="Select Managed Server" hidden></select>
-        <button id="master-refresh-btn" class="btn btn-ghost btn-sm mono" type="button" hidden>↻ REFRESH</button>
+        <button id="master-refresh-btn" class="btn btn-ghost btn-sm mono" type="button" hidden>↻ SYNC</button>
         <a href="../" class="btn btn-ghost btn-sm mono">← PORTAL</a>
-        <button id="discord-login-btn" class="btn btn-sm" type="button">Login</button>
+        <button id="discord-login-btn" class="btn btn-sm" type="button" onclick="window.discordLogin && window.discordLogin()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="flex-shrink:0">
+            <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/>
+          </svg>
+          Login
+        </button>
       </div>
     </div>
+    <div class="topbar-notch-line" aria-hidden="true"><span class="topbar-caret"></span></div>
   </header>
 
-  <main class="master-main">
+  <main class="wrap master-main">
     <div id="master-toast-area" class="master-toast-area" aria-live="polite"></div>
 
-    <!-- Shown when disconnected, unauthenticated, or unauthorized -->
+    <!-- Unauthenticated / Disconnected / Unauthorized Gate -->
     <section id="master-auth-gate" class="master-gate-wrap">
-      <div class="master-gate-card">
-        <div class="master-gate-eyebrow mono">// PRIVATE OWNER &amp; STAFF CONTROL PLANE</div>
-        <h1 class="master-gate-title">Mia 3.0 Master Dashboard</h1>
+      <div class="master-gate-card arch-box">
+        <span class="hud-pin tl" aria-hidden="true"></span>
+        <span class="hud-pin tr" aria-hidden="true"></span>
+        <span class="hud-pin bl" aria-hidden="true"></span>
+        <span class="hud-pin br" aria-hidden="true"></span>
+
+        <div class="master-axis-line">
+          <span class="axis-tag mono">SEC // CONTROL_PLANE</span>
+          <span class="axis-rule"></span>
+          <span class="axis-tag mono">PKCE + HTTONLY + CSRF</span>
+        </div>
+
+        <h1 class="master-gate-title">OWNER &amp; STAFF CONSOLE</h1>
         <p id="master-gate-desc" class="master-gate-desc">
-          Sign in with your verified Discord account via OAuth2 PKCE + HttpOnly session cookies to manage Mia 3.0.
-          All privileged actions verify live Bot Owner or server administration permissions on the backend.
+          Server-side Discord OAuth2 PKCE authentication required. Bot Owners (`OWNER_IDS`) unlock global economy, system config, and SQLite backup/restore tools; Server Admins unlock guild moderation, SmartGuard, and ad campaigns.
         </p>
 
+        <div id="master-login-feedback" class="master-feedback mono" role="status" hidden></div>
+
         <div id="master-backend-box" class="master-backend-box">
-          <label for="master-api-input" class="mono master-label">PRODUCTION BACKEND API BASE URL</label>
+          <div class="master-backend-hdr">
+            <label for="master-api-input" class="mono master-label">BACKEND ENDPOINT // MIA_API_BASE</label>
+            <span id="master-mode-chip" class="mono master-mode-chip">STATIC PREVIEW</span>
+          </div>
           <div class="master-backend-row">
             <input id="master-api-input" type="url" class="master-input mono"
                    placeholder="https://api.yourdomain.com (or http://127.0.0.1:8080 locally)"
@@ -65,16 +89,16 @@
 
         <div class="master-gate-actions">
           <button id="master-login-cta" type="button" class="btn btn-primary mono">SIGN IN WITH DISCORD</button>
-          <a href="../" class="btn btn-ghost mono">RETURN TO PUBLIC SITE</a>
+          <a href="../" class="btn btn-ghost mono">RETURN TO /MIA/ PORTAL</a>
         </div>
       </div>
     </section>
 
     <!-- Authenticated Owner / Server Admin Dashboard Workspace -->
     <div id="master-workspace" class="master-workspace" hidden>
-      <aside class="master-sidebar" aria-label="Dashboard Sections">
+      <aside class="master-sidebar arch-box" aria-label="Dashboard Sections">
         <div class="master-sidebar-hdr">
-          <span class="mono" style="font-size:0.7rem;color:var(--muted);">ROLE CLEARANCE</span>
+          <span class="mono master-label">CLEARANCE LEVEL</span>
           <div id="master-role-badge" class="master-role-pill mono">VERIFYING...</div>
         </div>
         <nav id="master-tab-nav" class="master-tab-nav">
@@ -105,7 +129,7 @@
           </button>
           <button type="button" class="master-tab" data-tab="config">
             <span class="tab-code mono">07</span>
-            <span>Bot Configuration</span>
+            <span>Bot Config</span>
           </button>
           <button type="button" class="master-tab owner-only-tab" data-tab="database">
             <span class="tab-code mono">08</span>
@@ -121,18 +145,18 @@
           <div class="panel-header">
             <div>
               <div class="panel-eyebrow mono">// 01 · SYSTEM TELEMETRY &amp; HEALTH</div>
-              <h2>Overview</h2>
+              <h2>SYSTEM OVERVIEW</h2>
             </div>
             <span id="ov-status-tag" class="status-chip mono">OFFLINE / STANDBY</span>
           </div>
           <div id="ov-kpis" class="kpi-grid"></div>
           <div class="panel-two-col">
-            <div class="dash-card">
+            <div class="dash-card arch-box">
               <h3 class="mono">BOT SERVERS &amp; REACH</h3>
               <div id="ov-guilds-table" class="table-wrap"></div>
             </div>
-            <div class="dash-card">
-              <h3 class="mono">ACTIVE INCIDENTS &amp; RECENT AUDIT TRAIL</h3>
+            <div class="dash-card arch-box">
+              <h3 class="mono">INCIDENTS &amp; ADMIN AUDIT TRAIL</h3>
               <div id="ov-events-feed" class="feed-list"></div>
             </div>
           </div>
@@ -143,11 +167,11 @@
           <div class="panel-header">
             <div>
               <div class="panel-eyebrow mono">// 02 · ROLES, PERMISSIONS &amp; AUDIT LOG</div>
-              <h2>Staff Management</h2>
+              <h2>STAFF MANAGEMENT</h2>
             </div>
           </div>
           <div class="panel-two-col">
-            <div class="dash-card">
+            <div class="dash-card arch-box">
               <h3 class="mono">GRANT / REVOKE ROLE PERMISSION TIER</h3>
               <form id="staff-role-form" class="dash-form">
                 <label class="dash-field">
@@ -176,7 +200,7 @@
               </form>
               <div id="staff-roles-table" class="table-wrap" style="margin-top:1rem;"></div>
             </div>
-            <div class="dash-card">
+            <div class="dash-card arch-box">
               <h3 class="mono">STAFF ACTIVITY &amp; SERVER AUDIT LOGS</h3>
               <div id="staff-activity-box" class="feed-list"></div>
             </div>
@@ -188,11 +212,11 @@
           <div class="panel-header">
             <div>
               <div class="panel-eyebrow mono">// 03 · CASES, AUTOMOD &amp; WARNING ESCALATION</div>
-              <h2>Moderation</h2>
+              <h2>MODERATION CONTROL</h2>
             </div>
           </div>
           <div class="panel-two-col">
-            <div class="dash-card">
+            <div class="dash-card arch-box">
               <h3 class="mono">AUTOMOD PROTECTIONS</h3>
               <form id="mod-automod-form" class="dash-form">
                 <div class="toggle-grid">
@@ -224,7 +248,7 @@
               </form>
             </div>
 
-            <div class="dash-card">
+            <div class="dash-card arch-box">
               <h3 class="mono">CASES, WARNINGS &amp; APPEALS</h3>
               <div id="mod-cases-table" class="table-wrap"></div>
               <form id="mod-case-edit-form" class="dash-form" style="margin-top:0.85rem;">
@@ -252,12 +276,12 @@
           <div class="panel-header">
             <div>
               <div class="panel-eyebrow mono">// 04 · ANTI-RAID &amp; THREAT SCORING ENGINE</div>
-              <h2>SmartGuard</h2>
+              <h2>SMARTGUARD ENGINE</h2>
             </div>
           </div>
           <div id="sg-kpis" class="kpi-grid"></div>
           <div class="panel-two-col">
-            <div class="dash-card">
+            <div class="dash-card arch-box">
               <h3 class="mono">PROTECTION CONFIGURATION</h3>
               <form id="sg-config-form" class="dash-form">
                 <div class="two-col">
@@ -281,7 +305,7 @@
                 <div class="toggle-grid">
                   <label class="toggle-item"><input type="checkbox" id="sg-antiraid" /> <span>Anti-Raid Active</span></label>
                   <label class="toggle-item"><input type="checkbox" id="sg-antiphish" /> <span>Anti-Phishing</span></label>
-                  <label class="toggle-item"><input type="checkbox" id="sg-sim" /> <span>Simulation Mode (Dry-Run Logs)</span></label>
+                  <label class="toggle-item"><input type="checkbox" id="sg-sim" /> <span>Simulation Mode (Dry-Run)</span></label>
                 </div>
                 <div class="four-col">
                   <label class="dash-field"><span class="mono">ALT AGE DAYS</span><input id="sg-alt-days" type="number" min="0" max="365" class="master-input mono" /></label>
@@ -292,7 +316,7 @@
                 <button type="submit" class="btn btn-primary btn-sm mono">SAVE SMARTGUARD</button>
               </form>
             </div>
-            <div class="dash-card">
+            <div class="dash-card arch-box">
               <h3 class="mono">SECURITY EVENTS &amp; FALSE-POSITIVE SIGNALS</h3>
               <div id="sg-timeline-list" class="feed-list"></div>
             </div>
@@ -304,16 +328,16 @@
           <div class="panel-header">
             <div>
               <div class="panel-eyebrow mono">// 05 · CAMPAIGNS &amp; JOIN-WAVE PROTECTION</div>
-              <h2>Advertising</h2>
+              <h2>ADVERTISING CAMPAIGNS</h2>
             </div>
           </div>
           <div class="safety-banner">
             <strong>CAMPAIGN-AWARE JOIN SAFETY:</strong> During active advertising campaigns, high legitimate join velocity switches
             Anti-Raid into <em>defensive perimeter monitoring</em> without automatically kicking or banning benign newcomers.
-            Only individually malicious spam/phishing behavior or extreme raids with verified harmful intent escalate.
+            Only individually malicious spam/phishing behavior escalates.
           </div>
           <div class="panel-two-col" style="margin-top:1rem;">
-            <div class="dash-card">
+            <div class="dash-card arch-box">
               <h3 class="mono">START / MANAGE ADVERTISING CAMPAIGN</h3>
               <div id="ad-active-box" class="ad-active-box">Checking active campaign...</div>
               <form id="ad-start-form" class="dash-form" style="margin-top:0.85rem;">
@@ -333,7 +357,7 @@
                 </div>
               </form>
             </div>
-            <div class="dash-card">
+            <div class="dash-card arch-box">
               <h3 class="mono">CAMPAIGN ANALYTICS &amp; RETENTION</h3>
               <div id="ad-analytics-table" class="table-wrap"></div>
             </div>
@@ -344,13 +368,13 @@
         <div id="panel-economy" class="master-panel" data-panel="economy" hidden>
           <div class="panel-header">
             <div>
-              <div class="panel-eyebrow mono">// 06 · GLOBAL ECONOMY, PETS &amp; ADMIN CORRECTIONS (OWNER ONLY)</div>
-              <h2>Economy</h2>
+              <div class="panel-eyebrow mono">// 06 · GLOBAL ECONOMY, PETS &amp; ADMIN CORRECTIONS</div>
+              <h2>ECONOMY &amp; PETS</h2>
             </div>
           </div>
           <div id="econ-kpis" class="kpi-grid"></div>
           <div class="panel-two-col">
-            <div class="dash-card">
+            <div class="dash-card arch-box">
               <h3 class="mono">ADMINISTRATIVE BALANCE CORRECTION</h3>
               <form id="econ-adjust-form" class="dash-form">
                 <div class="two-col">
@@ -375,7 +399,7 @@
               </form>
               <div id="econ-inspect-box" class="feed-list" style="margin-top:0.85rem;"></div>
             </div>
-            <div class="dash-card">
+            <div class="dash-card arch-box">
               <h3 class="mono">LEADERBOARDS, PETS &amp; RECENT LEDGER</h3>
               <div id="econ-tables-wrap" class="feed-list"></div>
             </div>
@@ -386,12 +410,12 @@
         <div id="panel-config" class="master-panel" data-panel="config" hidden>
           <div class="panel-header">
             <div>
-              <div class="panel-eyebrow mono">// 07 · ALLOWLISTED SETTINGS &amp; CHANNEL CONFIGURATION</div>
-              <h2>Bot Configuration</h2>
+              <div class="panel-eyebrow mono">// 07 · ALLOWLISTED SETTINGS &amp; CHANNELS</div>
+              <h2>BOT CONFIGURATION</h2>
             </div>
           </div>
           <div class="panel-two-col">
-            <div id="cfg-owner-card" class="dash-card">
+            <div id="cfg-owner-card" class="dash-card arch-box">
               <h3 class="mono">GLOBAL SYSTEM SETTINGS (ALLOWLISTED)</h3>
               <p class="master-hint mono">Secret bot tokens, client secrets, and API keys stay strictly server-side in .env and are never exposed.</p>
               <form id="cfg-owner-form" class="dash-form">
@@ -409,7 +433,7 @@
               <div id="cfg-runtime-flags" class="feed-list" style="margin-top:0.85rem;"></div>
             </div>
 
-            <div class="dash-card">
+            <div class="dash-card arch-box">
               <h3 class="mono">SERVER CHANNELS &amp; VERIFICATION IDS</h3>
               <form id="cfg-guild-form" class="dash-form">
                 <div class="two-col">
@@ -434,13 +458,13 @@
         <div id="panel-database" class="master-panel" data-panel="database" hidden>
           <div class="panel-header">
             <div>
-              <div class="panel-eyebrow mono">// 08 · SQLITE HEALTH, SAFE BACKUPS &amp; CONFIRMED RESTORE (OWNER ONLY)</div>
-              <h2>Database &amp; Backups</h2>
+              <div class="panel-eyebrow mono">// 08 · SQLITE HEALTH, SAFE BACKUPS &amp; CONFIRMED RESTORE</div>
+              <h2>DATABASE &amp; BACKUPS</h2>
             </div>
           </div>
           <div id="db-kpis" class="kpi-grid"></div>
           <div class="panel-two-col">
-            <div class="dash-card">
+            <div class="dash-card arch-box">
               <h3 class="mono">CREATE VERIFIED SQLITE BACKUP</h3>
               <form id="db-backup-form" class="dash-form">
                 <label class="dash-field"><span class="mono">CONFIRMATION (TYPE CONFIRM BACKUP)</span><input id="db-backup-confirm" type="text" class="master-input mono" placeholder="CONFIRM BACKUP" required /></label>
@@ -460,7 +484,7 @@
                 <button type="submit" class="btn btn-danger btn-sm mono">RESTORE DATABASE</button>
               </form>
             </div>
-            <div class="dash-card">
+            <div class="dash-card arch-box">
               <h3 class="mono">MANAGED BACKUPS &amp; TABLE COUNTS</h3>
               <div id="db-details-list" class="feed-list"></div>
             </div>

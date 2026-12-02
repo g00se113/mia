@@ -99,7 +99,30 @@
     const pill = document.getElementById('master-conn-pill');
     if (!pill) return;
     pill.textContent = text;
-    pill.className = `conn-pill mono ${cls || 'conn-offline'}`;
+    pill.className = `hero-live-pill mono ${cls || 'conn-offline'}`;
+  }
+
+  function setLoginFeedback(kind, message) {
+    const box = document.getElementById('master-login-feedback');
+    if (!box) return;
+    if (!message) {
+      box.hidden = true;
+      box.textContent = '';
+      box.className = 'master-feedback mono';
+      return;
+    }
+    const cls =
+      kind === 'no-backend' ? 'is-warn'
+        : (kind === 'redirecting' ? 'is-info' : 'is-err');
+    box.className = `master-feedback mono ${cls}`;
+    box.textContent = String(message);
+    box.hidden = false;
+
+    const apiInput = document.getElementById('master-api-input');
+    if (apiInput && (kind === 'no-backend' || kind === 'backend-unavailable')) {
+      apiInput.classList.add('is-attention');
+      setTimeout(() => apiInput.classList.remove('is-attention'), 1800);
+    }
   }
 
   function renderGate(mode, message) {
@@ -117,21 +140,26 @@
     if (desc && message) desc.textContent = message;
     if (loginBtn) {
       loginBtn.hidden = mode === 'forbidden';
-      loginBtn.textContent = mode === 'no-backend' ? 'CONNECT BACKEND FIRST' : 'SIGN IN WITH DISCORD';
-      loginBtn.disabled = mode === 'no-backend';
+      loginBtn.disabled = false;
+      loginBtn.textContent = mode === 'no-backend' ? 'CONNECT BACKEND & SIGN IN' : 'SIGN IN WITH DISCORD';
     }
   }
 
   function updateBackendBoxUi() {
     const input = document.getElementById('master-api-input');
     const hint = document.getElementById('master-backend-status');
+    const chip = document.getElementById('master-mode-chip');
     const base = getApiBase();
     if (input && !input.value && base) input.value = base;
+    if (chip) {
+      chip.textContent = base ? 'BACKEND ATTACHED' : 'STATIC PREVIEW';
+      chip.className = `mono master-mode-chip ${base ? 'is-live' : ''}`.trim();
+    }
     if (!hint) return;
     if (base) {
       hint.textContent = `Configured backend endpoint: ${base}`;
     } else {
-      hint.textContent = 'Static preview mode: GitHub Pages hosts frontend only. Enter your HTTPS Mia 3.0 backend URL (same-site custom domain recommended) to authenticate.';
+      hint.textContent = 'Static preview mode: GitHub Pages hosts frontend only. Enter your HTTPS Mia 3.0 backend URL (or local http://127.0.0.1:8080) and click CONNECT BACKEND.';
     }
   }
 
@@ -513,10 +541,12 @@
     document.getElementById('master-api-save-btn')?.addEventListener('click', () => {
       const raw = (document.getElementById('master-api-input')?.value || '').trim().replace(/\/+$/, '');
       if (!/^https?:\/\/[^\s/$.?#].[^\s]*$/i.test(raw)) {
+        setLoginFeedback('backend-unavailable', 'Enter a valid http:// or https:// backend URL before connecting.');
         toast('Enter a valid http:// or https:// backend URL.', true);
         return;
       }
       localStorage.setItem('mia_api_base', raw);
+      setLoginFeedback('redirecting', `Backend set to ${raw}. Checking session status...`);
       updateBackendBoxUi();
       toast('Backend URL saved. Checking session...');
       if (window.discordAuth && window.discordAuth.refresh) window.discordAuth.refresh();
@@ -526,6 +556,7 @@
       localStorage.removeItem('mia_api_base');
       const inp = document.getElementById('master-api-input');
       if (inp) inp.value = '';
+      setLoginFeedback('', '');
       updateBackendBoxUi();
       if (window.discordAuth && window.discordAuth.refresh) window.discordAuth.refresh();
     });
@@ -825,7 +856,10 @@
     });
   }
 
+  let _authEventSeen = false;
+
   function applyAuthDetail(detail) {
+    _authEventSeen = true;
     updateBackendBoxUi();
     state.apiBase = getApiBase();
     state.user = detail && detail.user ? detail.user : null;
@@ -833,13 +867,26 @@
     state.manageableGuilds = Array.isArray(detail && detail.manageableGuilds) ? detail.manageableGuilds : [];
 
     if (!state.apiBase) {
-      setConnPill('● NO BACKEND CONFIGURED', 'conn-offline');
+      setConnPill('● STATIC PREVIEW · NO BACKEND', 'conn-offline');
       renderGate('no-backend', 'No live backend API URL is configured in this static preview. Connect your HTTPS Mia 3.0 backend URL below, then sign in with Discord.');
+      if (detail && detail.oauthError) {
+        setLoginFeedback('oauth-error', `Discord OAuth failed: ${detail.oauthError}`);
+      }
       return;
     }
 
     if (!state.user) {
-      setConnPill('● AUTH REQUIRED', 'conn-offline');
+      if (detail && detail.backendError) {
+        setConnPill('● BACKEND UNREACHABLE', 'conn-error');
+        setLoginFeedback('backend-unavailable', `Backend check failed at ${state.apiBase} (${detail.backendError}). Confirm the Mia backend is running and accepts requests from this origin.`);
+      } else {
+        setConnPill('● AUTH REQUIRED', 'conn-offline');
+        if (detail && detail.oauthError) {
+          setLoginFeedback('oauth-error', `Discord OAuth failed: ${detail.oauthError}`);
+        } else {
+          setLoginFeedback('', '');
+        }
+      }
       renderGate('login', 'Sign in with Discord via server-side OAuth2 PKCE + HttpOnly cookies to open the Mia 3.0 Owner / Admin Dashboard.');
       return;
     }
@@ -848,10 +895,12 @@
     const hasGuilds = state.manageableGuilds.length > 0;
     if (!isFounder && !hasGuilds) {
       setConnPill('● 403 RESTRICTED', 'conn-error');
+      setLoginFeedback('forbidden', 'Verified Discord session lacks Bot Owner (OWNER_IDS) or Server Manage-Guild clearance.');
       renderGate('forbidden', 'Access Denied: Your verified Discord session does not hold Bot Owner (OWNER_IDS) or Server Manage-Guild permission.');
       return;
     }
 
+    setLoginFeedback('', '');
     setConnPill('● AUTHENTICATED SESSION', 'conn-online');
     const gate = document.getElementById('master-auth-gate');
     const ws = document.getElementById('master-workspace');
@@ -890,20 +939,28 @@
   }
 
   window.addEventListener('mia:discord-auth', (e) => applyAuthDetail(e.detail || {}));
+  window.addEventListener('mia:login-feedback', (e) => {
+    const d = e.detail || {};
+    setLoginFeedback(d.kind || 'info', d.message || '');
+    if (d.message) toast(d.message, d.kind === 'backend-unavailable' || d.kind === 'oauth-error');
+  });
 
   document.addEventListener('DOMContentLoaded', () => {
     wireForms();
     updateBackendBoxUi();
     setTimeout(() => {
+      if (_authEventSeen) return;
       if (window.discordAuth && window.discordAuth.getUser && window.discordAuth.getUser()) {
         applyAuthDetail({
           user: window.discordAuth.getUser(),
           csrf: window.discordAuth.getCsrf(),
           manageableGuilds: window.discordAuth.getManageableGuilds(),
         });
+      } else if (window.discordAuth && typeof window.discordAuth.refresh === 'function') {
+        window.discordAuth.refresh();
       } else {
         applyAuthDetail({ user: null, manageableGuilds: [] });
       }
-    }, 80);
+    }, 60);
   });
 })();
